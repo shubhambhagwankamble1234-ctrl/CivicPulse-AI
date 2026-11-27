@@ -32,6 +32,14 @@ detecting, prioritizing and tracking civic problems.
 - [x] Main project folders created
 - [x] .gitkeep files added
 - [x] .gitignore created
+- [x] GitHub repository created
+- [x] GitHub Codespace opened
+- [x] Project folder structure created
+- [x] .gitignore created
+- [x] Flask virtual environment configured       
+- [x] Flask dependencies installed
+- [x] Flask health-check API implemented
+- [x] Health-check API tested successfully
 
 ## Not Started
 - [ ] Flask backend setup
@@ -56,3 +64,4 @@ Check Python dependency compatibility and set up the Flask backend.
 - Never upload private citizen images, secrets or raw datasets
   to the public repository.
 - Update this file as project progress changes.
+
