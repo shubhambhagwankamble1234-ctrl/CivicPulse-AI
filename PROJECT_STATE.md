@@ -40,6 +40,11 @@ detecting, prioritizing and tracking civic problems.
 - [x] Flask dependencies installed
 - [x] Flask health-check API implemented
 - [x] Health-check API tested successfully
+- [x] Flask-SQLAlchemy installed
+- [x] Database configuration created
+- [x] User model created
+- [x] SQLite database initialized
+- [x] Users table created and verified
 
 ## Not Started
 - [ ] Flask backend setup

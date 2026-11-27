@@ -56,3 +56,28 @@ First Flask backend API is operational.
 
 ### Next Session
 Set up SQLite database and design the initial CivicPulse AI database models.
+
+### Session 3: SQLite Database Setup
+
+#### Completed
+1. Installed Flask-SQLAlchemy 3.1.1.
+2. Created database configuration.
+3. Created SQLAlchemy database extension.
+4. Created User model.
+5. Initialized SQLite database.
+6. Created the users table using db.create_all().
+7. Verified the database file.
+8. Verified the users table using SQLite.
+
+#### Testing
+- Flask-SQLAlchemy installation: Passed.
+- Database initialization: Passed.
+- SQLite database file creation: Passed.
+- Users table verification: Passed.
+- Database file exclusion through .gitignore: Passed.
+
+#### Current Status
+SQLite database is initialized and the users table exists.
+
+#### Next Task
+Design and implement the Reports model.
