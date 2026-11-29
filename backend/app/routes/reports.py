@@ -1,27 +1,27 @@
-
-from flask import Blueprint, request, jsonify
-from app.extensions import db
-from app.models import Report, User
+from flask import Blueprint, request, jsonify, g
 from sqlalchemy.exc import IntegrityError
+
+from app.extensions import db
+from app.models import Report
+from app.services.auth import token_required
+
 
 reports_bp = Blueprint("reports", __name__)
 
 
 @reports_bp.route("/", methods=["POST"])
+@token_required
 def create_report():
 
     data = request.get_json(silent=True)
 
-    # Check whether request contains a JSON object
     if not isinstance(data, dict):
         return jsonify({
             "status": "error",
             "message": "Request body must contain a JSON object"
         }), 400
 
-    # Check required fields
     required_fields = [
-        "user_id",
         "category",
         "description",
         "location"
@@ -34,16 +34,6 @@ def create_report():
                 "message": f"{field} is required"
             }), 400
 
-    # Validate user ID
-    user_id = data["user_id"]
-
-    if isinstance(user_id, bool) or not isinstance(user_id, int) or user_id <= 0:
-        return jsonify({
-            "status": "error",
-            "message": "user_id must be a positive integer"
-        }), 400
-
-    # Validate text fields
     category = data["category"]
     description = data["description"]
     location = data["location"]
@@ -66,7 +56,6 @@ def create_report():
             "message": "Category, description and location cannot be empty"
         }), 400
 
-    # Validate category
     allowed_categories = [
         "pothole",
         "garbage",
@@ -79,18 +68,8 @@ def create_report():
             "message": "Invalid report category"
         }), 400
 
-    # Check whether user exists
-    user = db.session.get(User, user_id)
-
-    if user is None:
-        return jsonify({
-            "status": "error",
-            "message": "User does not exist"
-        }), 400
-
-    # Create report
     report = Report(
-        user_id=user_id,
+        user_id=g.current_user.id,
         category=category,
         description=description,
         location=location,

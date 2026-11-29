@@ -3,6 +3,7 @@ from app.config import Config
 from app.extensions import db, enable_sqlite_foreign_keys
 from app.models import User, Report
 from app.routes.reports import reports_bp
+from app.routes.auth import auth_bp
 import os
 
 
@@ -24,6 +25,10 @@ def create_app():
         url_prefix="/api/v1/reports"
     )
 
+    app.register_blueprint(
+        auth_bp,
+        url_prefix="/api/v1/auth"
+    )
     with app.app_context():
         db.create_all()
 

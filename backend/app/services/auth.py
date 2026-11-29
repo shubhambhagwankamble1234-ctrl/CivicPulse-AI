@@ -1,0 +1,79 @@
+from functools import wraps
+
+from flask import current_app, request, jsonify, g
+from itsdangerous import (
+    URLSafeTimedSerializer,
+    BadSignature,
+    SignatureExpired
+)
+
+from app.models import User
+
+
+def generate_auth_token(user_id):
+    serializer = URLSafeTimedSerializer(
+        current_app.config["SECRET_KEY"]
+    )
+
+    return serializer.dumps(
+        {"user_id": user_id},
+        salt="civicpulse-auth"
+    )
+
+
+def token_required(function):
+    @wraps(function)
+    def decorated(*args, **kwargs):
+
+        auth_header = request.headers.get("Authorization", "")
+
+        if not auth_header.startswith("Bearer "):
+            return jsonify({
+                "status": "error",
+                "message": "Authentication token is required"
+            }), 401
+
+        token = auth_header.split(" ", 1)[1].strip()
+
+        if not token:
+            return jsonify({
+                "status": "error",
+                "message": "Authentication token is required"
+            }), 401
+
+        serializer = URLSafeTimedSerializer(
+            current_app.config["SECRET_KEY"]
+        )
+
+        try:
+            payload = serializer.loads(
+                token,
+                salt="civicpulse-auth",
+                max_age=current_app.config["AUTH_TOKEN_MAX_AGE"]
+            )
+
+        except SignatureExpired:
+            return jsonify({
+                "status": "error",
+                "message": "Authentication token has expired"
+            }), 401
+
+        except BadSignature:
+            return jsonify({
+                "status": "error",
+                "message": "Invalid authentication token"
+            }), 401
+
+        from app.extensions import db
+        user = db.session.get(User, payload.get("user_id"))
+        if user is None:
+            return jsonify({
+                "status": "error",
+                "message": "User account not found"
+            }), 401
+
+        g.current_user = user
+
+        return function(*args, **kwargs)
+
+    return decorated
