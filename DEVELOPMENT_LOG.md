@@ -81,3 +81,26 @@ SQLite database is initialized and the users table exists.
 
 #### Next Task
 Design and implement the Reports model.
+
+## 2026-11-29 — Report Creation API
+
+### Completed
+- Created Report database model.
+- Added POST /api/v1/reports/ endpoint.
+- Added required-field validation.
+- Added category validation for pothole, garbage and road_damage.
+- Added user existence validation.
+- Enabled SQLite foreign-key enforcement.
+- Added database error handling.
+- Added report creation with default pending status and medium priority.
+
+### Testing
+- Valid report creation: HTTP 201.
+- Invalid user ID: HTTP 400.
+- Invalid category: HTTP 400.
+- Missing description: HTTP 400.
+- Invalid text data type: HTTP 400.
+- Database storage verified successfully.
+
+### Current Status
+Report Creation API implemented and tested.

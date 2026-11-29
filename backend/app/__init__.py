@@ -1,7 +1,8 @@
 from flask import Flask, jsonify
 from app.config import Config
-from app.extensions import db
-from app.models import User
+from app.extensions import db, enable_sqlite_foreign_keys
+from app.models import User, Report
+from app.routes.reports import reports_bp
 import os
 
 
@@ -17,6 +18,11 @@ def create_app():
     )
 
     db.init_app(app)
+    enable_sqlite_foreign_keys(app)
+    app.register_blueprint(
+        reports_bp,
+        url_prefix="/api/v1/reports"
+    )
 
     with app.app_context():
         db.create_all()

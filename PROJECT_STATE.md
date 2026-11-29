@@ -39,7 +39,7 @@ detecting, prioritizing and tracking civic problems.
 - [x] Flask virtual environment configured       
 - [x] Flask dependencies installed
 - [x] Flask health-check API implemented
-- [x] Health-check API tested successfully
+- [x] Health-check API tested     successfully
 - [x] Flask-SQLAlchemy installed
 - [x] Database configuration created
 - [x] User model created
@@ -48,8 +48,8 @@ detecting, prioritizing and tracking civic problems.
 
 ## Not Started
 - [ ] Flask backend setup
-- [ ] Flask health-check API
-- [ ] SQLite database setup
+- [x] Flask health-check API
+- [x] SQLite database setup
 - [ ] Frontend implementation
 - [ ] AI dataset preparation
 - [ ] YOLO11n training
