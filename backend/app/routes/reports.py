@@ -157,3 +157,52 @@ def create_report():
         "message": "Report created successfully",
         "report": report_to_dict(report)
     }), 201
+
+@reports_bp.route("/", methods=["GET"])
+@token_required
+def get_reports():
+
+    if g.current_user.role == "admin":
+        reports = Report.query.order_by(
+            Report.id.desc()
+        ).all()
+    else:
+        reports = Report.query.filter_by(
+            user_id=g.current_user.id
+        ).order_by(Report.id.desc()).all()
+
+    return jsonify({
+        "status": "success",
+        "count": len(reports),
+        "reports": [
+            report_to_dict(report)
+            for report in reports
+        ]
+    }), 200
+
+
+@reports_bp.route("/<int:report_id>", methods=["GET"])
+@token_required
+def get_report(report_id):
+
+    report = db.session.get(Report, report_id)
+
+    if report is None:
+        return jsonify({
+            "status": "error",
+            "message": "Report not found"
+        }), 404
+
+    if (
+        g.current_user.role != "admin"
+        and report.user_id != g.current_user.id
+    ):
+        return jsonify({
+            "status": "error",
+            "message": "Report not found"
+        }), 404
+
+    return jsonify({
+        "status": "success",
+        "report": report_to_dict(report)
+    }), 200

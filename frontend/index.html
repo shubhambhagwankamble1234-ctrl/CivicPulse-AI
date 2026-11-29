@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicPulse AI | Login</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <main class="auth-container">
+        <section class="auth-brand">
+            <div class="brand-logo">CP</div>
+            <h1>CivicPulse AI</h1>
+            <p>Smarter Cities. Better Communities.</p>
+            <div class="brand-message">
+                <h2>Make your city<br>better, together.</h2>
+                <p>Report civic issues and help build a cleaner, safer community.</p>
+            </div>
+        </section>
+
+        <section class="auth-form-section">
+            <div class="auth-card">
+                <h2>Welcome back</h2>
+                <p class="subtitle">Sign in to your citizen account</p>
+
+                <form id="loginForm">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" placeholder="you@example.com" required>
+
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+
+                    <p id="message" class="message" aria-live="polite"></p>
+
+                    <button type="submit" id="loginButton">Sign In</button>
+                </form>
+
+                <p class="switch-auth">
+                    Don't have an account?
+                    <a href="/register">Create account</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/js/auth.js"></script>
+</body>
+</html>

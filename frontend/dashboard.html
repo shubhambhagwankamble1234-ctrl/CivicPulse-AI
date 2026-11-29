@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicPulse AI | Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dashboard-body">
+
+    <header class="dashboard-header">
+        <div class="dashboard-brand">
+            <div class="brand-logo">CP</div>
+            <div>
+                <h2>CivicPulse AI</h2>
+                <p>Citizen Portal</p>
+            </div>
+        </div>
+
+        <button id="logoutButton" class="logout-button">
+            Logout
+        </button>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">CITIZEN DASHBOARD</p>
+                <h1>Welcome, <span id="userName">Citizen</span></h1>
+                <p>Track and manage your civic complaints.</p>
+            </div>
+
+            <button class="primary-button" id="newReportButton">
+                + New Report
+            </button>
+        </section>
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <p>Total Reports</p>
+                <h2 id="totalReports">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>Pending</p>
+                <h2 id="pendingReports">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>In Progress</p>
+                <h2 id="progressReports">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>Resolved</p>
+                <h2 id="resolvedReports">0</h2>
+            </article>
+
+        </section>
+
+        <section class="reports-section">
+            <div class="section-heading">
+                <div>
+                    <h2>My Reports</h2>
+                    <p>Recent civic complaints submitted by you.</p>
+                </div>
+            </div>
+
+            <div id="message" class="dashboard-message"></div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Location</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="reportsTable">
+                        <tr>
+                            <td colspan="6">Loading reports...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
