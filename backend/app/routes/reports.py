@@ -3,10 +3,25 @@ from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models import Report
-from app.services.auth import token_required
+from app.services.auth import token_required, role_required
 
 
 reports_bp = Blueprint("reports", __name__)
+
+
+def report_to_dict(report):
+    return {
+        "id": report.id,
+        "user_id": report.user_id,
+        "category": report.category,
+        "description": report.description,
+        "location": report.location,
+        "latitude": report.latitude,
+        "longitude": report.longitude,
+        "status": report.status,
+        "priority": report.priority
+    }
+
 
 
 @reports_bp.route("/", methods=["POST"])
@@ -21,11 +36,7 @@ def create_report():
             "message": "Request body must contain a JSON object"
         }), 400
 
-    required_fields = [
-        "category",
-        "description",
-        "location"
-    ]
+    required_fields = ["category", "description", "location"]
 
     for field in required_fields:
         if field not in data or data[field] is None:
@@ -50,41 +61,92 @@ def create_report():
     description = description.strip()
     location = location.strip()
 
-    if not category or not description or not location:
-        return jsonify({
-            "status": "error",
-            "message": "Category, description and location cannot be empty"
-        }), 400
-
-    allowed_categories = [
-        "pothole",
-        "garbage",
-        "road_damage"
-    ]
-
-    if category not in allowed_categories:
+    if category not in ["pothole", "garbage", "road_damage"]:
         return jsonify({
             "status": "error",
             "message": "Invalid report category"
         }), 400
+
+    if not description or len(description) > 1000:
+        return jsonify({
+            "status": "error",
+            "message": "Description must contain 1 to 1000 characters"
+        }), 400
+
+    if not location or len(location) > 255:
+        return jsonify({
+            "status": "error",
+            "message": "Location must contain 1 to 255 characters"
+        }), 400
+
+    latitude = data.get("latitude")
+    longitude = data.get("longitude")
+
+    # Both coordinates must be supplied together.
+    if (latitude is None) != (longitude is None):
+        return jsonify({
+            "status": "error",
+            "message": "Latitude and longitude must be provided together"
+        }), 400
+
+    if latitude is not None:
+
+        # Booleans are not valid coordinates.
+        if (
+            isinstance(latitude, bool)
+            or isinstance(longitude, bool)
+            or not isinstance(latitude, (int, float))
+            or not isinstance(longitude, (int, float))
+        ):
+            return jsonify({
+                "status": "error",
+                "message": "Coordinates must be numeric"
+            }), 400
+
+        try:
+            latitude = float(latitude)
+            longitude = float(longitude)
+        except (ValueError, OverflowError):
+            return jsonify({
+                "status": "error",
+                "message": "Invalid coordinates"
+            }), 400
+
+        import math
+
+        if not math.isfinite(latitude) or not math.isfinite(longitude):
+            return jsonify({
+                "status": "error",
+                "message": "Coordinates must be finite numbers"
+            }), 400
+
+        if not -90 <= latitude <= 90:
+            return jsonify({
+                "status": "error",
+                "message": "Latitude must be between -90 and 90"
+            }), 400
+
+        if not -180 <= longitude <= 180:
+            return jsonify({
+                "status": "error",
+                "message": "Longitude must be between -180 and 180"
+            }), 400
 
     report = Report(
         user_id=g.current_user.id,
         category=category,
         description=description,
         location=location,
-        latitude=data.get("latitude"),
-        longitude=data.get("longitude")
+        latitude=latitude,
+        longitude=longitude
     )
 
     db.session.add(report)
 
     try:
         db.session.commit()
-
     except IntegrityError:
         db.session.rollback()
-
         return jsonify({
             "status": "error",
             "message": "Could not save report due to a database constraint"
@@ -93,10 +155,5 @@ def create_report():
     return jsonify({
         "status": "success",
         "message": "Report created successfully",
-        "report": {
-            "id": report.id,
-            "category": report.category,
-            "status": report.status,
-            "priority": report.priority
-        }
+        "report": report_to_dict(report)
     }), 201

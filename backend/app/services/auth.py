@@ -8,6 +8,7 @@ from itsdangerous import (
 )
 
 from app.models import User
+from app.extensions import db
 
 
 def generate_auth_token(user_id):
@@ -64,8 +65,8 @@ def token_required(function):
                 "message": "Invalid authentication token"
             }), 401
 
-        from app.extensions import db
         user = db.session.get(User, payload.get("user_id"))
+
         if user is None:
             return jsonify({
                 "status": "error",
@@ -77,3 +78,21 @@ def token_required(function):
         return function(*args, **kwargs)
 
     return decorated
+
+
+def role_required(*allowed_roles):
+    def decorator(function):
+        @wraps(function)
+        def decorated(*args, **kwargs):
+
+            if g.current_user.role not in allowed_roles:
+                return jsonify({
+                    "status": "error",
+                    "message": "You do not have permission to perform this action"
+                }), 403
+
+            return function(*args, **kwargs)
+
+        return decorated
+
+    return decorator
