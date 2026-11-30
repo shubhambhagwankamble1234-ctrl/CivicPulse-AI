@@ -115,7 +115,7 @@ async function loadDashboard() {
 
 document.getElementById("newReportButton")
     .addEventListener("click", () => {
-        alert("Report submission feature is coming next!");
+        window.location.href = "/new-report";
     });
 
 loadDashboard();

@@ -57,6 +57,10 @@ def create_app():
     def dashboard_page():
         return send_from_directory(FRONTEND_DIR, "dashboard.html")
 
+    @app.get("/new-report")
+    def new_report_page():
+        return send_from_directory(FRONTEND_DIR, "new-report.html")
+
     @app.get("/api/v1/health")
     def health_check():
         return jsonify({
