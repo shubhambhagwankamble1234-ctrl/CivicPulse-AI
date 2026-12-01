@@ -30,7 +30,9 @@ def create_app():
     )
 
     db.init_app(app)
-    enable_sqlite_foreign_keys(app)
+
+    if app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite:"):
+        enable_sqlite_foreign_keys(app)
 
     app.register_blueprint(
         reports_bp,

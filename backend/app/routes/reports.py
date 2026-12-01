@@ -206,3 +206,53 @@ def get_report(report_id):
         "status": "success",
         "report": report_to_dict(report)
     }), 200
+@reports_bp.route("/<int:report_id>/status", methods=["PATCH"])
+@token_required
+@role_required("admin")
+def update_report_status(report_id):
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Request body must contain a JSON object"
+        }), 400
+
+    new_status = data.get("status")
+
+    allowed_statuses = [
+        "pending",
+        "in_progress",
+        "resolved"
+    ]
+
+    if not isinstance(new_status, str):
+        return jsonify({
+            "status": "error",
+            "message": "Status must be text"
+        }), 400
+
+    new_status = new_status.strip().lower()
+
+    if new_status not in allowed_statuses:
+        return jsonify({
+            "status": "error",
+            "message": "Invalid status"
+        }), 400
+
+    report = db.session.get(Report, report_id)
+
+    if report is None:
+        return jsonify({
+            "status": "error",
+            "message": "Report not found"
+        }), 404
+
+    report.status = new_status
+    db.session.commit()
+
+    return jsonify({
+        "status": "success",
+        "message": "Report status updated successfully",
+        "report": report_to_dict(report)
+    }), 200

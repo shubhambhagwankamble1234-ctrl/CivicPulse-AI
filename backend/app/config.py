@@ -9,14 +9,17 @@ PROJECT_ROOT = os.path.abspath(
 
 load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 
+SQLITE_DATABASE_PATH = os.path.join(
+    BASE_DIR, "..", "instance", "civicpulse.db"
+)
+
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
 
     SQLALCHEMY_DATABASE_URI = (
-        "sqlite:///" + os.path.join(
-            BASE_DIR, "..", "instance", "civicpulse.db"
-        )
+        os.getenv("DATABASE_URL")
+        or "sqlite:///" + SQLITE_DATABASE_PATH
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
