@@ -438,3 +438,39 @@ a {
     color: #334155;
     font-weight: 600;
 }
+
+/* Admin Dashboard Status Controls */
+
+.status-select {
+    padding: 9px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: white;
+    color: #334155;
+    font-size: 13px;
+    margin-right: 8px;
+}
+
+.status-save-button {
+    background: #3157d5;
+    color: white;
+    border: none;
+    padding: 9px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.status-save-button:hover {
+    background: #2445b5;
+}
+
+.status-save-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#newReportButton[hidden],
+#actionsHeader[hidden] {
+    display: none;
+}

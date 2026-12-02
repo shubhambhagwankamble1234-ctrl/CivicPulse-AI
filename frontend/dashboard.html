@@ -14,7 +14,7 @@
             <div class="brand-logo">CP</div>
             <div>
                 <h2>CivicPulse AI</h2>
-                <p>Citizen Portal</p>
+                <p id="dashboardRoleLabel">Citizen Portal</p>
             </div>
         </div>
 
@@ -27,9 +27,9 @@
 
         <section class="welcome-section">
             <div>
-                <p class="eyebrow">CITIZEN DASHBOARD</p>
+                <p class="eyebrow" id="dashboardEyebrow">CITIZEN DASHBOARD</p>
                 <h1>Welcome, <span id="userName">Citizen</span></h1>
-                <p>Track and manage your civic complaints.</p>
+                <p id="dashboardDescription">Track and manage your civic complaints.</p>
             </div>
 
             <button class="primary-button" id="newReportButton">
@@ -64,8 +64,8 @@
         <section class="reports-section">
             <div class="section-heading">
                 <div>
-                    <h2>My Reports</h2>
-                    <p>Recent civic complaints submitted by you.</p>
+                    <h2 id="reportsTitle">My Reports</h2>
+                    <p id="reportsDescription">Recent civic complaints submitted by you.</p>
                 </div>
             </div>
 
@@ -81,6 +81,7 @@
                             <th>Location</th>
                             <th>Priority</th>
                             <th>Status</th>
+                            <th id="actionsHeader" hidden>Actions</th>
                         </tr>
                     </thead>
 
