@@ -16,6 +16,8 @@ SQLITE_DATABASE_PATH = os.path.join(
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
+    SUPABASE_URL = os.getenv("SUPABASE_URL")
+    SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 
     SQLALCHEMY_DATABASE_URI = (
         os.getenv("DATABASE_URL")

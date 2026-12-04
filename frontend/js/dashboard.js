@@ -69,6 +69,68 @@ function updateStats(reports) {
         reports.filter(r => r.status === "resolved").length;
 }
 
+// Load a private report image using its temporary signed URL
+async function loadReportImage(report, imageElement, imageMessage) {
+    if (!report.image_path) {
+        imageMessage.textContent = "No image attached";
+        return;
+    }
+
+    imageMessage.textContent = "Loading image...";
+
+    try {
+        const response = await fetch(
+            `${API}/reports/${report.id}/image-url`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        if (response.status === 401) {
+            logout();
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to load image");
+        }
+
+        const data = await response.json();
+
+        if (!data.image_url) {
+            throw new Error("Image URL unavailable");
+        }
+
+        imageElement.onload = () => {
+            imageElement.hidden = false;
+            imageMessage.hidden = true;
+        };
+
+        imageElement.onerror = () => {
+            imageElement.hidden = true;
+            imageMessage.hidden = false;
+            imageMessage.textContent =
+                "Image could not be displayed";
+        };
+
+        // Make the image eligible for loading before assigning its URL
+        imageElement.hidden = false;
+        imageElement.loading = "eager";
+        imageElement.src = data.image_url;
+
+    } catch (error) {
+        imageElement.hidden = true;
+        imageMessage.hidden = false;
+        imageMessage.textContent = "Image unavailable";
+
+        console.error(
+            `Unable to load image for report #${report.id}`
+        );
+    }
+}
+
 async function updateReportStatus(reportId, status, button) {
     button.disabled = true;
     button.textContent = "Saving...";
@@ -138,9 +200,32 @@ function displayReports(reports) {
             report.status.replaceAll("_", " ")
         ];
 
-        values.forEach(value => {
+        values.forEach((value, index) => {
             const cell = document.createElement("td");
             cell.textContent = value;
+
+            if (index === 2) {
+                const imageElement = document.createElement("img");
+
+                imageElement.className = "report-image";
+                imageElement.alt = `Image for report #${report.id}`;
+                imageElement.loading = "eager";
+                imageElement.hidden = true;
+
+                const imageMessage = document.createElement("p");
+                imageMessage.className = "report-image-message";
+
+                cell.appendChild(document.createElement("br"));
+                cell.appendChild(imageElement);
+                cell.appendChild(imageMessage);
+
+                loadReportImage(
+                    report,
+                    imageElement,
+                    imageMessage
+                );
+            }
+
             row.appendChild(cell);
         });
 

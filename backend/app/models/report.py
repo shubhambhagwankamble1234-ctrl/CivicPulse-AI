@@ -31,6 +31,8 @@ class Report(db.Model):
     latitude = db.Column(db.Float, nullable=True)
     longitude = db.Column(db.Float, nullable=True)
 
+    image_path = db.Column(db.Text, nullable=True)
+
     status = db.Column(
         db.String(30),
         nullable=False,

@@ -73,15 +73,21 @@ reportForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    const reportData = {
-        category,
-        description,
-        location
-    };
+    const formData = new FormData();
+
+    formData.append("category", category);
+    formData.append("description", description);
+    formData.append("location", location);
 
     if (latitudeValue && longitudeValue) {
-        reportData.latitude = Number(latitudeValue);
-        reportData.longitude = Number(longitudeValue);
+        formData.append("latitude", latitudeValue);
+        formData.append("longitude", longitudeValue);
+    }
+
+    const selectedImage = imageInput.files[0];
+
+    if (selectedImage) {
+        formData.append("image", selectedImage);
     }
 
     submitButton.disabled = true;
@@ -91,10 +97,9 @@ reportForm.addEventListener("submit", async (event) => {
         const response = await fetch(`${API_URL}/reports/`, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
                 "Authorization": `Bearer ${token}`
             },
-            body: JSON.stringify(reportData)
+            body: formData
         });
 
         const result = await response.json();
