@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,9 +5,83 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CivicPulse AI | Dashboard</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .admin-filters {
+            margin-top: 24px;
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+        .admin-filters[hidden] {
+            display: none;
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+        .filter-field label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+        .filter-field input,
+        .filter-field select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+            font-size: 14px;
+            color: #1e293b;
+        }
+        .filter-field input:focus,
+        .filter-field select:focus {
+            outline: 2px solid #3157d5;
+            border-color: #3157d5;
+        }
+        .reset-filter-button {
+            width: auto;
+            margin: 0;
+            padding: 11px 16px;
+            background: #475569;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+        .reset-filter-button:hover {
+            background: #334155;
+        }
+        .filter-result-count {
+            margin-top: 14px;
+            color: #64748b;
+            font-size: 13px;
+        }
+        @media (max-width: 750px) {
+            .filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .filter-search {
+                grid-column: 1 / -1;
+            }
+        }
+        @media (max-width: 420px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            .filter-search {
+                grid-column: auto;
+            }
+            .reset-filter-button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body class="dashboard-body">
-
     <header class="dashboard-header">
         <div class="dashboard-brand">
             <div class="brand-logo">CP</div>
@@ -17,60 +90,96 @@
                 <p id="dashboardRoleLabel">Citizen Portal</p>
             </div>
         </div>
-
         <button id="logoutButton" class="logout-button">
             Logout
         </button>
     </header>
-
     <main class="dashboard-container">
-
         <section class="welcome-section">
             <div>
                 <p class="eyebrow" id="dashboardEyebrow">CITIZEN DASHBOARD</p>
                 <h1>Welcome, <span id="userName">Citizen</span></h1>
-                <p id="dashboardDescription">Track and manage your civic complaints.</p>
+                <p id="dashboardDescription">
+                    Track and manage your civic complaints.
+                </p>
             </div>
-
             <button class="primary-button" id="newReportButton">
                 + New Report
             </button>
         </section>
-
         <section class="stats-grid">
-
             <article class="stat-card">
                 <p>Total Reports</p>
                 <h2 id="totalReports">0</h2>
             </article>
-
             <article class="stat-card">
                 <p>Pending</p>
                 <h2 id="pendingReports">0</h2>
             </article>
-
             <article class="stat-card">
                 <p>In Progress</p>
                 <h2 id="progressReports">0</h2>
             </article>
-
             <article class="stat-card">
                 <p>Resolved</p>
                 <h2 id="resolvedReports">0</h2>
             </article>
-
         </section>
-
         <section class="reports-section">
             <div class="section-heading">
                 <div>
                     <h2 id="reportsTitle">My Reports</h2>
-                    <p id="reportsDescription">Recent civic complaints submitted by you.</p>
+                    <p id="reportsDescription">
+                        Recent civic complaints submitted by you.
+                    </p>
                 </div>
             </div>
-
+            <!-- Admin-only filters -->
+            <section id="adminFilters" class="admin-filters" hidden>
+                <div class="filter-grid">
+                    <div class="filter-field filter-search">
+                        <label for="reportSearch">Search Reports</label>
+                        <input
+                            type="search"
+                            id="reportSearch"
+                            placeholder="Search ID, description or location..."
+                        >
+                    </div>
+                    <div class="filter-field">
+                        <label for="categoryFilter">Category</label>
+                        <select id="categoryFilter">
+                            <option value="">All Categories</option>
+                            <option value="pothole">Pothole</option>
+                            <option value="garbage">Garbage</option>
+                            <option value="road_damage">Road Damage</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="statusFilter">Status</label>
+                        <select id="statusFilter">
+                            <option value="">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <button
+                        type="button"
+                        id="resetFilters"
+                        class="reset-filter-button"
+                    >
+                        Reset
+                    </button>
+                </div>
+                <p
+                    id="filterResultCount"
+                    class="filter-result-count"
+                    aria-live="polite"
+                >
+                    Showing 0 reports
+                </p>
+            </section>
             <div id="message" class="dashboard-message"></div>
-
             <div class="table-wrapper">
                 <table>
                     <thead>
@@ -84,7 +193,6 @@
                             <th id="actionsHeader" hidden>Actions</th>
                         </tr>
                     </thead>
-
                     <tbody id="reportsTable">
                         <tr>
                             <td colspan="6">Loading reports...</td>
@@ -93,9 +201,7 @@
                 </table>
             </div>
         </section>
-
     </main>
-
     <script src="/static/js/dashboard.js"></script>
 </body>
 </html>

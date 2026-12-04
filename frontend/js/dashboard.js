@@ -12,6 +12,15 @@ const isAdmin = user?.role === "admin";
 const reportsTable = document.getElementById("reportsTable");
 const message = document.getElementById("message");
 
+const adminFilters = document.getElementById("adminFilters");
+const reportSearch = document.getElementById("reportSearch");
+const categoryFilter = document.getElementById("categoryFilter");
+const statusFilter = document.getElementById("statusFilter");
+const resetFilters = document.getElementById("resetFilters");
+const filterResultCount = document.getElementById("filterResultCount");
+
+let allReports = [];
+
 if (!token || !user) {
     window.location.href = "/";
 }
@@ -34,11 +43,12 @@ if (isAdmin) {
         "All Reports";
 
     document.getElementById("reportsDescription").textContent =
-        "Review complaints and update their status.";
+        "Review, filter and manage civic complaints.";
 
     document.getElementById("actionsHeader").hidden = false;
-
     document.getElementById("newReportButton").hidden = true;
+
+    adminFilters.hidden = false;
 }
 
 function logout() {
@@ -69,7 +79,7 @@ function updateStats(reports) {
         reports.filter(r => r.status === "resolved").length;
 }
 
-// Load a private report image using its temporary signed URL
+// Private report image loading
 async function loadReportImage(report, imageElement, imageMessage) {
     if (!report.image_path) {
         imageMessage.textContent = "No image attached";
@@ -115,7 +125,6 @@ async function loadReportImage(report, imageElement, imageMessage) {
                 "Image could not be displayed";
         };
 
-        // Make the image eligible for loading before assigning its URL
         imageElement.hidden = false;
         imageElement.loading = "eager";
         imageElement.src = data.image_url;
@@ -131,6 +140,7 @@ async function loadReportImage(report, imageElement, imageMessage) {
     }
 }
 
+// Admin report status update
 async function updateReportStatus(reportId, status, button) {
     button.disabled = true;
     button.textContent = "Saving...";
@@ -161,7 +171,10 @@ async function updateReportStatus(reportId, status, button) {
             );
         }
 
-        showMessage(`Report #${reportId} status updated successfully.`);
+        showMessage(
+            `Report #${reportId} status updated successfully.`
+        );
+
         await loadDashboard();
 
     } catch (error) {
@@ -171,6 +184,7 @@ async function updateReportStatus(reportId, status, button) {
     }
 }
 
+// Render report table
 function displayReports(reports) {
     reportsTable.replaceChildren();
 
@@ -179,8 +193,9 @@ function displayReports(reports) {
         const cell = document.createElement("td");
 
         cell.colSpan = isAdmin ? 7 : 6;
+
         cell.textContent = isAdmin
-            ? "No reports have been submitted yet."
+            ? "No reports match your filters."
             : "You haven't submitted any reports yet.";
 
         row.appendChild(cell);
@@ -243,6 +258,7 @@ function displayReports(reports) {
 
             statuses.forEach(status => {
                 const option = document.createElement("option");
+
                 option.value = status.value;
                 option.textContent = status.label;
 
@@ -254,6 +270,7 @@ function displayReports(reports) {
             });
 
             const saveButton = document.createElement("button");
+
             saveButton.className = "status-save-button";
             saveButton.textContent = "Save";
 
@@ -279,6 +296,62 @@ function displayReports(reports) {
     });
 }
 
+// Filter reports using admin controls
+function applyFilters() {
+    const searchTerm = reportSearch.value.trim().toLowerCase();
+    const selectedCategory = categoryFilter.value;
+    const selectedStatus = statusFilter.value;
+
+    const filteredReports = allReports.filter(report => {
+        const searchableText = [
+            report.id,
+            report.category,
+            report.description,
+            report.location,
+            report.priority,
+            report.status
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+            searchableText.includes(searchTerm);
+
+        const matchesCategory =
+            !selectedCategory ||
+            report.category === selectedCategory;
+
+        const matchesStatus =
+            !selectedStatus ||
+            report.status === selectedStatus;
+
+        return (
+            matchesSearch &&
+            matchesCategory &&
+            matchesStatus
+        );
+    });
+
+    filterResultCount.textContent =
+        `Showing ${filteredReports.length} of ${allReports.length} reports`;
+
+    displayReports(filteredReports);
+}
+
+// Filter event listeners
+reportSearch.addEventListener("input", applyFilters);
+
+categoryFilter.addEventListener("change", applyFilters);
+
+statusFilter.addEventListener("change", applyFilters);
+
+resetFilters.addEventListener("click", () => {
+    reportSearch.value = "";
+    categoryFilter.value = "";
+    statusFilter.value = "";
+
+    applyFilters();
+});
+
+// Load dashboard data
 async function loadDashboard() {
     try {
         const response = await fetch(`${API}/reports/`, {
@@ -298,10 +371,16 @@ async function loadDashboard() {
             throw new Error(data.message || "Unable to load reports");
         }
 
-        const reports = data.reports || [];
+        allReports = data.reports || [];
 
-        updateStats(reports);
-        displayReports(reports);
+        // Statistics always use the complete report list
+        updateStats(allReports);
+
+        if (isAdmin) {
+            applyFilters();
+        } else {
+            displayReports(allReports);
+        }
 
     } catch (error) {
         showMessage(error.message);
