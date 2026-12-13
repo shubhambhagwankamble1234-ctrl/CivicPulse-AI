@@ -60,6 +60,30 @@
                     hidden
                     style="max-width:250px; margin-top:12px;">
 
+                <div id="aiAnalysisSection" style="margin-top: 20px;">
+
+                    <button type="button" id="analyzeButton"
+                        class="primary-button">
+                        Analyze Image with AI
+                    </button>
+
+                    <p id="aiMessage" role="status"></p>
+
+                    <div id="aiResult" hidden>
+                        <h3>AI Analysis Result</h3>
+
+                        <p id="aiDetection"></p>
+                        <p id="aiCategory"></p>
+                        <p id="aiConfidence"></p>
+
+                        <p>
+                            Please review the AI suggestion and select
+                            your final category manually.
+                        </p>
+                    </div>
+
+                </div>
+
                 <p id="formMessage" role="status"></p>
 
                 <button type="submit" id="submitButton"

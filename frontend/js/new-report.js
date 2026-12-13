@@ -12,6 +12,12 @@ const message = document.getElementById("formMessage");
 const submitButton = document.getElementById("submitButton");
 const imageInput = document.getElementById("image");
 const imagePreview = document.getElementById("imagePreview");
+const analyzeButton = document.getElementById("analyzeButton");
+const aiMessage = document.getElementById("aiMessage");
+const aiResult = document.getElementById("aiResult");
+const aiDetection = document.getElementById("aiDetection");
+const aiCategory = document.getElementById("aiCategory");
+const aiConfidence = document.getElementById("aiConfidence");
 
 // Logout
 document.getElementById("logoutButton").addEventListener("click", () => {
@@ -53,6 +59,68 @@ imageInput.addEventListener("change", () => {
     imagePreview.src = previewURL;
     imagePreview.hidden = false;
     message.textContent = "";
+});
+
+// AI Image Analysis
+analyzeButton.addEventListener("click", async () => {
+
+    const selectedImage = imageInput.files[0];
+
+    if (!selectedImage) {
+        aiMessage.textContent = "Please select an image first.";
+        return;
+    }
+
+    analyzeButton.disabled = true;
+    analyzeButton.textContent = "Analyzing...";
+    aiMessage.textContent = "AI is analyzing your image...";
+    aiResult.hidden = true;
+
+    const formData = new FormData();
+    formData.append("image", selectedImage);
+
+    try {
+        const response = await fetch(`${API_URL}/reports/analyze`, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            },
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (response.status === 401) {
+            sessionStorage.removeItem("civicpulse_token");
+            sessionStorage.removeItem("civicpulse_user");
+            window.location.href = "/";
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(result.message || "AI analysis failed.");
+        }
+
+        const analysis = result.analysis;
+
+        aiDetection.textContent =
+            `Issue detected: ${analysis.detected ? "Yes" : "No"}`;
+
+        aiCategory.textContent =
+            `Suggested category: ${analysis.suggested_category || "Not identified"}`;
+
+        aiConfidence.textContent =
+            `Number of detections: ${analysis.count}`;
+
+        aiResult.hidden = false;
+        aiMessage.textContent = analysis.message || "Analysis completed.";
+
+    } catch (error) {
+        aiMessage.textContent = error.message;
+    } finally {
+        analyzeButton.disabled = false;
+        analyzeButton.textContent = "Analyze Image with AI";
+    }
 });
 
 // Submit report
