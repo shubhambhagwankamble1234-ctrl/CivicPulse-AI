@@ -16,6 +16,8 @@ from app.services.storage import (
     create_signed_image_url
 )
 
+from app.services.yolo import detect_image
+
 reports_bp = Blueprint("reports", __name__)
 
 
@@ -264,6 +266,51 @@ def create_report():
         "message": "Report created successfully",
         "report": report_to_dict(report)
     }), 201
+
+@reports_bp.route("/analyze", methods=["POST"])
+@token_required
+def analyze_report_image():
+
+    image_file = request.files.get("image")
+
+    try:
+        image_bytes, _, _ = validate_image(image_file)
+
+    except ValueError as error:
+        return jsonify({
+            "status": "error",
+            "message": str(error)
+        }), 400
+
+    if not image_bytes:
+        return jsonify({
+            "status": "error",
+            "message": "Image is required"
+        }), 400
+
+    try:
+        result = detect_image(image_bytes)
+
+    except ValueError as error:
+        return jsonify({
+            "status": "error",
+            "message": str(error)
+        }), 400
+
+    except Exception:
+        current_app.logger.exception(
+            "YOLO image analysis failed"
+        )
+
+        return jsonify({
+            "status": "error",
+            "message": "AI image analysis failed"
+        }), 500
+
+    return jsonify({
+        "status": "success",
+        "analysis": result
+    }), 200
 
 @reports_bp.route("/", methods=["GET"])
 @token_required
